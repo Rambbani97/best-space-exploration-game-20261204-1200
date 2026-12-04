@@ -4,7 +4,7 @@
 //
 // Run with Node 22+: `node main.ts` (MAKEFUN_OUTPUT_DIR stands in for
 // /output outside the grader).
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -13,8 +13,12 @@ const root = dirname(fileURLToPath(import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 // Start from an empty output directory so stale files never ship.
-rmSync(outDir, { recursive: true, force: true });
+// Never remove outDir itself: in the grader /output is a root-owned
+// mount the program may not delete or recreate — only clear its contents.
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
 
 cpSync(join(root, 'game'), join(outDir, 'game'), { recursive: true });
 cpSync(join(root, 'screenshots'), join(outDir, 'screenshots'), { recursive: true });
