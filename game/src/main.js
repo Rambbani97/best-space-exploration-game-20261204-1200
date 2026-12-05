@@ -5,7 +5,7 @@ import { makeSeededRandom, seedFromText } from './random.js';
 import { buildWorld } from './world.js';
 import {
   createShip, applyThrust, applyBrake, applyGravity, integrateShip,
-  resolveCollisions, steerTowardWaypoint, nearDock,
+  resolveCollisions, steerTowardWaypoint, nearDock, recordTrail,
 } from './ship.js';
 import {
   createInput, wasPressed, endFrameInput,
@@ -195,6 +195,7 @@ function updatePlay(state, dt) {
 
   applyGravity(ship, state.world, state.time, dt);
   integrateShip(ship, dt);
+  recordTrail(ship);
   resolveCollisions(ship, state.world, state.time, (message) => {
     addDiscovery(state.log, state.time, message);
     playAlarm(audio);

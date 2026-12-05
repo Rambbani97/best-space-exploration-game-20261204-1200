@@ -16,7 +16,15 @@ export function createShip() {
     credits: 0,
     thrusting: false,
     braking: false,
+    trail: [], // recent positions, oldest first; render draws the wake
   };
+}
+
+// Remember where the ship has been, for the fading wake. Called once a
+// frame while the mission runs; the trail is visual only, never physics.
+export function recordTrail(ship) {
+  ship.trail.push({ x: ship.x, y: ship.y });
+  if (ship.trail.length > SHIP.trailMax) ship.trail.shift();
 }
 
 function clampSpeed(ship) {

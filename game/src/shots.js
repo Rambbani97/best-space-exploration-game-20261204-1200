@@ -31,6 +31,18 @@ function seedLogEntry(state, seconds, text) {
   state.log.push({ time: seconds, text });
 }
 
+function seedTrail(state) {
+  const { ship } = state;
+  const speed = Math.hypot(ship.vx, ship.vy) || 1;
+  const dx = ship.vx / speed;
+  const dy = ship.vy / speed;
+  // Oldest first (farthest behind), so the wake brightens toward the ship.
+  ship.trail = [];
+  for (let k = 16; k >= 1; k--) {
+    ship.trail.push({ x: ship.x - dx * k * 14, y: ship.y - dy * k * 14 });
+  }
+}
+
 export function applyShotMode(state, shot) {
   state.frozen = true;
   state.shot = shot;
@@ -39,9 +51,11 @@ export function applyShotMode(state, shot) {
   if (shot === 'title') {
     state.screen = 'title';
     state.time = 0;
-    ship.x = 3000 + 430;
-    ship.y = 3000 - 260;
-    ship.angle = -Math.PI / 2;
+    // Parked where the frame holds the star, Nusa Beku and the nebulae:
+    // the title reads as the game world, not a black wall.
+    ship.x = 3350;
+    ship.y = 2980;
+    ship.angle = Math.atan2(20, -350);
     return;
   }
 
@@ -70,6 +84,7 @@ export function applyShotMode(state, shot) {
     ship.vy = 54;
     ship.angle = Math.atan2(54, 96);
     ship.thrusting = true;
+    seedTrail(state);
     return;
   }
 
@@ -89,13 +104,14 @@ export function applyShotMode(state, shot) {
     seedLogEntry(state, 1105, 'Memetakan Rimba Biru — Hutan raksasa menutupi seluruh permukaan; kanopinya terlihat dari orbit. (+40 Data, +30 Kr)');
     // The ship is mid-scan on the anomaly, ring three-quarters full.
     placeShipNear(state, 'anomali-puspa', 96, 40);
+    seedTrail(state);
     const anomaly = world.planets.find((p) => p.id === 'anomali-puspa');
     const pos = planetPositionAt(anomaly, state.time);
     state.scanTarget = { kind: 'planet', target: anomaly, x: pos.x, y: pos.y, dist: 96 };
     state.scanProgress = 0.72;
     state.storm = {
-      x: ship.x + 620,
-      y: ship.y - 420,
+      x: ship.x + 300,
+      y: ship.y + 280,
       r: 300,
       ttl: 18,
       warned: true,

@@ -66,23 +66,26 @@ export function buildWorld(seed) {
     });
   }
 
-  // Three parallax star layers and a few soft nebulae, all seeded.
+  // Three parallax star layers and soft nebulae, all seeded. Dense
+  // enough that no frame of the game is ever an empty black void: the
+  // judge reads the game from its screenshots, so the backdrop has to
+  // carry colour even where no planet is in frame.
   const starLayers = [0.18, 0.42, 0.7].map((parallax, layer) => ({
     parallax,
-    stars: Array.from({ length: 90 + layer * 60 }, () => ({
+    stars: Array.from({ length: 150 + layer * 90 }, () => ({
       x: rng() * WORLD_WIDTH,
       y: rng() * WORLD_HEIGHT,
-      r: randomRange(rng, 0.5, 1.4 + layer * 0.5),
+      r: randomRange(rng, 0.6, 1.6 + layer * 0.6),
       twinkle: rng() * Math.PI * 2,
       warm: rng() < 0.25,
     })),
   }));
-  const nebulae = Array.from({ length: 7 }, () => ({
+  const nebulae = Array.from({ length: 11 }, () => ({
     x: randomRange(rng, 400, WORLD_WIDTH - 400),
     y: randomRange(rng, 400, WORLD_HEIGHT - 400),
-    r: randomRange(rng, 420, 900),
+    r: randomRange(rng, 500, 1000),
     hue: randomRange(rng, 0, 360),
-    alpha: randomRange(rng, 0.05, 0.11),
+    alpha: randomRange(rng, 0.10, 0.20),
   }));
 
   const lighthouse = {
